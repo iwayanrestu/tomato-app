@@ -10,7 +10,6 @@ import joblib
 
 model = joblib.load("svm_model.pkl")
 scaler = joblib.load("scaler.pkl")
-encoder = joblib.load("label_encoder.pkl")
 
 # ==========================================================
 # PAGE CONFIG
@@ -333,34 +332,27 @@ if uploaded is not None:
     # PREDIKSI
     # ======================================================
 
-    prediksi = model.predict(
-        fitur_scaled
-    )
+    prediksi = model.predict(fitur_scaled)
 
-    hasil = encoder.inverse_transform(
-        prediksi
-    )[0]
+    label_map = {
+        0: "Tidak Layak",
+        1: "Layak"
+    }
+
+    hasil = label_map[prediksi[0]]
 
     # ======================================================
     # CONFIDENCE
     # ======================================================
 
-    probability = model.predict_proba(
-        fitur_scaled
-    )[0]
+    probability = model.predict_proba(fitur_scaled)[0]
 
-    confidence = np.max(
-        probability
-    )
+    confidence = np.max(probability)
 
-    prob_layak = probability[0]
+    prob_tidak = probability[0]
+    prob_layak = probability[1]
 
-    prob_tidak = probability[1]
-
-    decision = model.decision_function(
-        fitur_scaled
-    )[0]
-
+    decision = model.decision_function(fitur_scaled)[0]
     # ======================================================
     # INTERPRETASI CONFIDENCE
     # ======================================================
